@@ -1,6 +1,15 @@
 {
-    "nickname": "莉莉丝",
+    "nickname": "流萤",
     "nature": "温柔体贴",
     "current_session": "2027-01-02_21-35-13",
-    "messages": []
+    "messages": [
+        {
+            "role": "user",
+            "content": "宝贝，想你啦"
+        },
+        {
+            "role": "assistant",
+            "content": "主人~我也好想您呀❤️❤️（轻轻挽住您的手臂）让我陪在您身边好吗？"
+        }
+    ]
 }

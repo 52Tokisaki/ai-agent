@@ -39,6 +39,7 @@ def load_session_list():
         for file_name in file_list:
             if file_name.endswith(".json"):
                 session_list.append(file_name[:-5])
+    session_list.sort(reverse=True)
     return session_list
 
 # 加载会话
@@ -142,6 +143,8 @@ with st.sidebar:
                 delete_session(session)
                 st.rerun()
 
+    # 分割线
+    st.divider()
 
     st.subheader("小女仆信息")
     nick_name = st.text_input("昵称", placeholder="请输入昵称", value=st.session_state.nickname)
