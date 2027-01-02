@@ -40,8 +40,24 @@ def load_session_list():
             if file_name.endswith(".json"):
                 session_list.append(file_name[:-5])
     return session_list
+
+# 加载会话
+def load_session(session_name):
+    if os.path.exists(f"sessions/{session_name}.json"):
+        try:
+            with open(f"sessions/{session_name}.json", "r", encoding="utf-8") as f:
+                session_data = json.load(f)
+                st.session_state.nickname = session_data["nickname"]
+                st.session_state.nature = session_data["nature"]
+                st.session_state.current_session = session_data["current_session"]
+                st.session_state.messages = session_data["messages"]
+        except Exception as e:
+            st.error(f"加载会话出错：{e}")
+
 # 主标题
 st.title("AI智能伴侣")
+
+st.text(f"当前会话：{st.session_state.current_session}")
 
 # logo
 st.logo("resources/logo.png")
@@ -105,9 +121,10 @@ with st.sidebar:
     for session in session_list:
         col1, col2 = st.columns([4, 1])
         with col1:
-            if st.button(session, width="stretch", icon="🗒️", key=f"load_{session}"):
+            if st.button(session, width="stretch", icon="🗒️", type="primary" if session == st.session_state.current_session else "secondary", key=f"load_{session}"):
                 # 加载会话
-                pass
+                load_session(session)
+                st.rerun()
         with col2:
             if st.button("", icon="❌", key=f"delete_{session}"):
                 # 删除会话
@@ -147,6 +164,7 @@ if prompt:
             response_message.chat_message("assistant").write(full_content)
 
     st.session_state.messages.append({"role": "assistant", "content": full_content})
+    save_session() # 每次回复都保存会话
     # print("-------------------->AI回复：", response.choices[0].message.content)
     # st.chat_message("assistant").write(response.choices[0].message.content)
     # st.session_state.messages.append({"role": "assistant", "content": response.choices[0].message.content})
