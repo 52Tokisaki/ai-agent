@@ -42,13 +42,23 @@ if prompt:
         model="deepseek-r1:8b",  # 替换为你的模型名
         messages=[
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt},
+            *st.session_state.messages, # 会话记忆
         ],
-        stream=False
+        stream=True # 开启流式返回
     )
 
-    print("-------------------->AI回复：", response.choices[0].message.content)
-    st.chat_message("assistant").write(response.choices[0].message.content)
-    st.session_state.messages.append({"role": "assistant", "content": response.choices[0].message.content})
+    response_message = st.empty() # 创建一个空的元素来显示AI的回复
+    full_content = ""
+
+    # 解析流式输出的内容
+    for chunk in response:
+        if chunk.choices[0].delta.content:
+            full_content += chunk.choices[0].delta.content
+            response_message.chat_message("assistant").write(full_content)
+
+    st.session_state.messages.append({"role": "assistant", "content": full_content})
+    # print("-------------------->AI回复：", response.choices[0].message.content)
+    # st.chat_message("assistant").write(response.choices[0].message.content)
+    # st.session_state.messages.append({"role": "assistant", "content": response.choices[0].message.content})
 
 
