@@ -54,10 +54,20 @@ def load_session(session_name):
         except Exception as e:
             st.error(f"加载会话出错：{e}")
 
+# 删除会话
+def delete_session(session_name):
+    if os.path.exists(f"sessions/{session_name}.json"):
+        try:
+            os.remove(f"sessions/{session_name}.json")
+            if session_name == st.session_state.current_session:
+                # 若删除的是当前会话，则同时清空当前会话记录
+                st.session_state.current_session = generate_session_name()
+                st.session_state.messages = []
+        except Exception as e:
+            st.error(f"删除会话出错：{e}")
+
 # 主标题
 st.title("AI智能伴侣")
-
-st.text(f"当前会话：{st.session_state.current_session}")
 
 # logo
 st.logo("resources/logo.png")
@@ -97,6 +107,7 @@ if 'nature' not in st.session_state:
 # 当前会话
 if 'current_session' not in st.session_state:
     st.session_state.current_session = generate_session_name()
+st.text(f"当前会话：{st.session_state.current_session}")
 
 # 恢复历史会话
 for message in st.session_state.messages:
@@ -128,7 +139,8 @@ with st.sidebar:
         with col2:
             if st.button("", icon="❌", key=f"delete_{session}"):
                 # 删除会话
-                pass
+                delete_session(session)
+                st.rerun()
 
 
     st.subheader("小女仆信息")
