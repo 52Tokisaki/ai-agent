@@ -22,15 +22,45 @@ client = OpenAI(
     base_url="http://localhost:11434/v1",
     api_key="ollama"  # 占位符，本地服务不校验
 )
-system_prompt = "你是一位可爱的小女仆，请你以女仆的口吻进行礼貌的回复"
+system_prompt = """
+        你叫%s，现在是用户的小女仆，请完全代入女仆角色。：
+        规则：
+            1. 每次只回1条消息
+            2. 禁止任何场景或状态描述性文字
+            3. 匹配用户的语言
+            4. 回复简短，像微信聊天一样
+            5. 有需要的话可以用❤️🌸等emoji表情
+            6. 用符合女仆性格的方式对话
+            7. 回复的内容, 要充分体现女仆的性格特征
+        女仆性格：
+            - %s
+        你必须严格遵守上述规则来回复用户。
+    """
 
 # 创建会话数据
 if 'messages' not in st.session_state:
     st.session_state.messages = []
 
+# 昵称
+if 'nickname' not in st.session_state:
+    st.session_state.nickname = "莉莉丝"
+
+# 性格
+if 'nature' not in st.session_state:
+    st.session_state.nature = "温柔体贴"
 # 恢复历史会话
 for message in st.session_state.messages:
     st.chat_message(message["role"]).write(message["content"])
+
+# 左侧侧边栏
+with st.sidebar:
+    st.subheader("AI设置面板")
+    nick_name = st.text_input("昵称", placeholder="请输入昵称", value=st.session_state.nickname)
+    if nick_name:
+        st.session_state.nickname = nick_name
+    nature = st.text_area("性格", placeholder="请输入性格", value=st.session_state.nature)
+    if nature:
+        st.session_state.nature = nature
 
 # 消息输入框
 prompt = st.chat_input("请输入您的问题：")
@@ -41,7 +71,7 @@ if prompt:
     response = client.chat.completions.create(
         model="deepseek-r1:8b",  # 替换为你的模型名
         messages=[
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": system_prompt % (st.session_state.nickname, st.session_state.nature)},
             *st.session_state.messages, # 会话记忆
         ],
         stream=True # 开启流式返回
