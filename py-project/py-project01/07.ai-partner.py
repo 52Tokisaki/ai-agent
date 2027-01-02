@@ -1,5 +1,9 @@
 import streamlit as st
 from openai import OpenAI
+import os
+from datetime import datetime
+import json
+
 # 设置页面的配置项
 st.set_page_config(
     page_title="AI智能伴侣",
@@ -10,6 +14,22 @@ st.set_page_config(
     initial_sidebar_state="expanded",
     menu_items={}
 )
+
+def save_session():
+    if not os.path.exists("sessions"):
+        os.mkdir("sessions")
+    session_data = {
+        "nickname": st.session_state.nickname,
+        "nature": st.session_state.nature,
+        "current_session": st.session_state.current_session,
+        "messages": st.session_state.messages
+    }
+    with open(f"sessions/{st.session_state.current_session}.json", "w", encoding="utf-8") as f:
+        json.dump(session_data, f, ensure_ascii=False, indent=4)
+
+# 生成当前会话标识
+def generate_session_name():
+    return datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
 # 主标题
 st.title("AI智能伴侣")
@@ -48,13 +68,29 @@ if 'nickname' not in st.session_state:
 # 性格
 if 'nature' not in st.session_state:
     st.session_state.nature = "温柔体贴"
+
+# 当前会话
+if 'current_session' not in st.session_state:
+    st.session_state.current_session = generate_session_name()
+
 # 恢复历史会话
 for message in st.session_state.messages:
     st.chat_message(message["role"]).write(message["content"])
 
 # 左侧侧边栏
 with st.sidebar:
-    st.subheader("AI设置面板")
+    st.header("AI控制面板")
+    if st.button("新建会话", icon="✏️", width="stretch"):
+        # 1. 保存会话
+        save_session()
+        # 2. 创建新的会话
+        if st.session_state.messages:
+            st.session_state.messages = []
+            st.session_state.current_session = generate_session_name()
+            save_session() # 只有在有会话记录时才保存新的会话
+            st.rerun() # 重新运行页面
+
+    st.subheader("小女仆信息")
     nick_name = st.text_input("昵称", placeholder="请输入昵称", value=st.session_state.nickname)
     if nick_name:
         st.session_state.nickname = nick_name
