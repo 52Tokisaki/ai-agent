@@ -31,6 +31,15 @@ def save_session():
 def generate_session_name():
     return datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
+# 加载历史会话列表
+def load_session_list():
+    session_list = []
+    if os.path.exists("sessions"):
+        file_list = os.listdir("sessions")
+        for file_name in file_list:
+            if file_name.endswith(".json"):
+                session_list.append(file_name[:-5])
+    return session_list
 # 主标题
 st.title("AI智能伴侣")
 
@@ -89,6 +98,21 @@ with st.sidebar:
             st.session_state.current_session = generate_session_name()
             save_session() # 只有在有会话记录时才保存新的会话
             st.rerun() # 重新运行页面
+
+    st.text("历史会话")
+    # 读取会话列表
+    session_list = load_session_list()
+    for session in session_list:
+        col1, col2 = st.columns([4, 1])
+        with col1:
+            if st.button(session, width="stretch", icon="🗒️", key=f"load_{session}"):
+                # 加载会话
+                pass
+        with col2:
+            if st.button("", icon="❌", key=f"delete_{session}"):
+                # 删除会话
+                pass
+
 
     st.subheader("小女仆信息")
     nick_name = st.text_input("昵称", placeholder="请输入昵称", value=st.session_state.nickname)
