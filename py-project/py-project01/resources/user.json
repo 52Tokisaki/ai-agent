@@ -1,9 +1,5 @@
 {
-  "name": "涛哥",
-  "age": 18,
-  "gender": "男",
-  "hobbies": [
-    "reading",
-    "swimming"
-  ]
+  "name": "爱丽丝",
+  "age": 25,
+  "city": "New York"
 }
